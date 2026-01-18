@@ -1,13 +1,23 @@
 <?php
 
-use App\Http\Controllers\SkillController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use App\Models\Skill;
 
-// Menampilkan profil dan daftar skill
-Route::get('/', [SkillController::class, 'index']);
+// Menampilkan halaman (Profil Statik + Skill dari Database)
+Route::get('/', function () {
+    $skills = Skill::all();
+    return view('profil', compact('skills'));
+});
 
-// Menambah skill baru
-Route::post('/skill', [SkillController::class, 'store']);
+// Simpan Skill Baru ke Database
+Route::post('/skill', function (Request $request) {
+    Skill::create(['name' => $request->name]);
+    return redirect('/');
+});
 
-// Menghapus skill
-Route::delete('/skill/{id}', [SkillController::class, 'destroy']);
+// Hapus Skill dari Database
+Route::delete('/skill/{id}', function ($id) {
+    Skill::findOrFail($id)->delete();
+    return redirect('/');
+});
